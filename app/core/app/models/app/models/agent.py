@@ -8,9 +8,18 @@ Developer: Dr. James K. Mushi, PhD.
 
 from datetime import datetime, timezone
 from enum import Enum
-from uuid import UUID, uuid4
+from uuid import uuid4
 
-from pydantic import BaseModel, Field, ConfigDict
+from sqlalchemy import (
+    Column,
+    String,
+    Boolean,
+    DateTime,
+    Text,
+    Enum as SQLAlchemyEnum,
+)
+
+from app.database import Base
 
 
 class AgentStatus(str, Enum):
@@ -20,37 +29,56 @@ class AgentStatus(str, Enum):
     ISOLATED = "isolated"
 
 
-class AgentType(str, Enum):
-    AI_ASSISTANT = "ai_assistant"
-    AUTONOMOUS_AGENT = "autonomous_agent"
-    MULTI_AGENT_SYSTEM = "multi_agent_system"
-    CUSTOM = "custom"
+class Agent(Base):
+    __tablename__ = "agents"
 
-
-class AIAgent(BaseModel):
-    """Representation of a registered AI system."""
-
-    model_config = ConfigDict(use_enum_values=True)
-
-    id: UUID = Field(default_factory=uuid4)
-
-    name: str = Field(min_length=2, max_length=120)
-
-    provider: str = Field(min_length=2, max_length=120)
-
-    agent_type: AgentType = AgentType.CUSTOM
-
-    description: str | None = Field(
-        default=None,
-        max_length=1000
+    id = Column(
+        String(36),
+        primary_key=True,
+        default=lambda: str(uuid4()),
+        index=True,
     )
 
-    status: AgentStatus = AgentStatus.INACTIVE
-
-    registered_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+    external_agent_id = Column(
+        String(150),
+        unique=True,
+        nullable=False,
+        index=True,
     )
 
-    last_activity: datetime | None = None
+    name = Column(String(150), nullable=False)
 
-    authorised: bool = False
+    agent_type = Column(String(100), nullable=False)
+
+    description = Column(Text, nullable=True)
+
+    provider = Column(String(150), nullable=True)
+
+    model_name = Column(String(150), nullable=True)
+
+    status = Column(
+        SQLAlchemyEnum(AgentStatus),
+        default=AgentStatus.ACTIVE,
+        nullable=False,
+    )
+
+    is_active = Column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=True,
+    )
+
+
