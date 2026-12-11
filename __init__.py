@@ -1,11 +1,11 @@
+from app.models.agent import Agent
+from app.models.communication import Communication
+from app.models.audit_log import AuditLog
+from app.models.agent_permission import AgentPermission
 
-"""
-HUMAN-AI CONTROL
-Core application package.
-
-Developed by AAMUSH TECHNOLOGIES.
-Developer: Dr. James K. Mushi, PhD.
-"""
-
-__version__ = "0.1.0"
-__author__ = "AAMUSH TECHNOLOGIES"
+__all__ = [
+    "Agent",
+    "Communication",
+    "AuditLog",
+    "AgentPermission",
+]
